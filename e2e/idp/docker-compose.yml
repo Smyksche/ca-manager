@@ -1,0 +1,47 @@
+# Test identity providers for the E2E tests (tests/idp.spec.ts):
+#   Keycloak  http://localhost:18081  Realm "ca", Client "ca-manager"
+#   OpenLDAP  ldap://localhost:18389, ldaps://localhost:18636
+# Start: docker compose -f e2e/idp/docker-compose.yml up -d --wait
+# For tests only – all passwords are public.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm", "--http-port=18081"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:18081
+    ports:
+      - "18081:18081"
+    volumes:
+      - ./keycloak-realm.json:/opt/keycloak/data/import/ca-realm.json:ro
+    healthcheck:
+      # The image has neither curl nor wget; bash can speak HTTP over /dev/tcp.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  openldap:
+    image: osixia/openldap:1.5.0
+    command: ["--copy-service"]
+    environment:
+      LDAP_ORGANISATION: Example Inc
+      LDAP_DOMAIN: example.com
+      LDAP_ADMIN_PASSWORD: admin-pass
+      LDAP_TLS_VERIFY_CLIENT: never
+      # Service account with read access: cn=readonly,dc=example,dc=com
+      LDAP_READONLY_USER: "true"
+      LDAP_READONLY_USER_USERNAME: readonly
+      LDAP_READONLY_USER_PASSWORD: readonly-pass
+    ports:
+      - "18389:389"
+      - "18636:636"
+    volumes:
+      - ./ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom:ro
+    healthcheck:
+      test: ["CMD-SHELL", "ldapsearch -x -H ldap://localhost -b dc=example,dc=com -D cn=admin,dc=example,dc=com -w admin-pass '(uid=carol)' uid | grep -q 'uid: carol'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40

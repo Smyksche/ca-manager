@@ -1,0 +1,66 @@
+{
+  "realm": "ca",
+  "enabled": true,
+  "sslRequired": "none",
+  "groups": [{ "name": "ca-admins" }, { "name": "ca-viewers" }, { "name": "ssh-users" }],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.com",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "alice-pass", "temporary": false }],
+      "groups": ["/ca-admins"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "email": "bob@example.com",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Nogroup",
+      "credentials": [{ "type": "password", "value": "bob-pass", "temporary": false }],
+      "groups": []
+    },
+    {
+      "username": "frank",
+      "enabled": true,
+      "email": "frank@example.com",
+      "emailVerified": true,
+      "firstName": "Frank",
+      "lastName": "User",
+      "credentials": [{ "type": "password", "value": "frank-pass", "temporary": false }],
+      "groups": ["/ssh-users"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ca-manager",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "e2e-client-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://127.0.0.1:18080/*", "http://localhost:18080/*"],
+      "webOrigins": ["+"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "claim.name": "groups"
+          }
+        }
+      ]
+    }
+  ]
+}

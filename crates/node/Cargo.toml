@@ -1,0 +1,33 @@
+[package]
+name = "ca-node"
+description = "CA server: runs the CAs, either locally in CA Manager or as a standalone program"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = "0.23.1"
+ca-cli = { version = "1.0.0", path = "../cli" }
+ca-pki = { version = "1.0.0", path = "../pki" }
+ca-protocol = { version = "1.0.0", path = "../protocol" }
+hyper = { version = "1.13.1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1.22", features = ["service", "tokio"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+rustls = "0.23.49"
+rustls-native-certs = "0.8"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt", "rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+tokio-rustls = "0.26.6"
+tower = { version = "0.5.2", default-features = false, features = ["util"] }
+tracing = "0.1.45"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["io-util"] }
+
+[lints]
+workspace = true

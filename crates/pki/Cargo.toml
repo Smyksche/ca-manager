@@ -1,0 +1,21 @@
+[package]
+name = "ca-pki"
+description = "PKI basics: keys, certificates, CSRs, CRLs and encryption"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+aws-lc-rs = "1.20.0"
+base64 = "0.23.1"
+bcrypt-pbkdf = { version = "0.11.0", default-features = false, features = ["alloc"] }
+der = { version = "0.8.3", features = ["derive", "oid", "std"] }
+md-5 = "0.11.0"
+pkcs8 = { version = "0.11.0", features = ["encryption", "std"] }
+serde_json = "1.0.157"
+x509-cert = { version = "0.3.2", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/*.db
+bin
+data
+dist
+e2e
+secrets
+target
+web/dist

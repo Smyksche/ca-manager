@@ -1,0 +1,30 @@
+# CA server (ca-node) on its own machine. Start and pair it:
+#   docker compose -f docker-compose.node.yml up -d --build
+#   docker compose -f docker-compose.node.yml exec ca-node ca-node pair
+# Enter the code in CA Manager under "CA servers".
+# To use the prebuilt image, remove the "build" section and set "image" to
+# ghcr.io/smyksche/ca-node:1.
+name: ca-node
+
+services:
+  ca-node:
+    build:
+      context: .
+      target: node
+    image: ca-node:dev
+    restart: unless-stopped
+    ports:
+      # Control port; use a firewall to allow only CA Manager.
+      - "9443:9443"
+      - "9000-9020:9000-9020" # HTTPS endpoints of the CAs
+    environment:
+      # Must match the published port range above.
+      CA_NODE_CA_PORTS: "9000-9020"
+      # Suggested DNS name for new CAs:
+      # CA_NODE_HOSTNAME: ca1.example.internal
+    volumes:
+      # Holds the CAs and node.key; without node.key their keys are lost.
+      - node-data:/data
+
+volumes:
+  node-data:

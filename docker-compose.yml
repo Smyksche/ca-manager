@@ -1,0 +1,39 @@
+# CA Manager with its built-in CA server:
+#   docker compose up -d --build
+# To use the prebuilt image, remove "build: ." and set "image" to
+# ghcr.io/smyksche/ca-manager:1.
+name: ca-manager
+
+services:
+  ca-manager:
+    build: .
+    image: ca-manager:dev
+    restart: unless-stopped
+    ports:
+      - "8080:8080"          # Web UI
+      - "9000-9020:9000-9020" # HTTPS endpoints of the CAs
+    environment:
+      CA_MANAGER_LOG_LEVEL: info
+      # Must match the published port range above.
+      CA_MANAGER_CA_PORTS: "9000-9020"
+      # Master key for stored secrets. If unset, /data/master.key is created on
+      # first start. For production, prefer mounting it as a Docker secret:
+      # CA_MANAGER_MASTER_KEY_FILE: /run/secrets/master_key
+      # First admin without the setup page (optional):
+      # CA_MANAGER_BOOTSTRAP_ADMIN_USER: admin
+      # CA_MANAGER_BOOTSTRAP_ADMIN_PASSWORD: change-me-please
+      # Public address of the web UI; required for sign-in via OIDC/OAuth 2.0
+      # (redirect URI):
+      # CA_MANAGER_PUBLIC_URL: https://ca.example.com
+    volumes:
+      # Holds the database, keys and CAs; back it up regularly.
+      - manager-data:/data
+    # secrets:
+    #   - master_key
+
+# secrets:
+#   master_key:
+#     file: ./secrets/master.key
+
+volumes:
+  manager-data:

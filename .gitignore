@@ -1,0 +1,31 @@
+# Build output
+/bin/
+/dist/
+/web/dist/
+*.exe
+
+# Dependencies
+node_modules/
+
+# Runtime data (CAs, SQLite DB, master key) – never commit
+/data/
+*.db
+*.db-shm
+*.db-wal
+master.key
+/secrets/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+
+# Rust
+/target/
+
+# Personal instructions for coding agents
+CLAUDE.local.md
+.claude/
