@@ -28,6 +28,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 
 # ---- Licenses of the included software --------------------------------------
 # Separate from the build, so that a change here does not rebuild the binaries.
+# Runs at the same time as the build, so it must not share its cargo cache: with an
+# empty cache, both would unpack the same crates and fail.
 FROM rust:1.100.1-alpine AS licenses
 RUN apk add --no-cache python3
 WORKDIR /src
@@ -36,8 +38,7 @@ COPY crates/ crates/
 COPY web/package-lock.json web/
 COPY --from=web /src/web/node_modules/ web/node_modules/
 COPY scripts/third-party-licenses.py scripts/
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    python3 scripts/third-party-licenses.py
+RUN python3 scripts/third-party-licenses.py
 
 # ---- Binaries and licenses only (for the release) ---------------------------
 FROM scratch AS dist
