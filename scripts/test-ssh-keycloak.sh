@@ -66,7 +66,7 @@ docker network create $tag >/dev/null
 docker run -d --name $tag-kc --network $tag --network-alias kc.test \
   -e REALM="$realm" -e CRT="$(cat "$work/kc.crt")" -e KEY="$(cat "$work/kc.key")" \
   -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin --entrypoint bash \
-  quay.io/keycloak/keycloak:26.4 -c 'mkdir -p /opt/keycloak/data/import && cd /opt/keycloak/data &&
+  quay.io/keycloak/keycloak:26.8 -c 'mkdir -p /opt/keycloak/data/import && cd /opt/keycloak/data &&
     echo "$REALM" >import/company.json && echo "$CRT" >kc.crt && echo "$KEY" >kc.key &&
     exec /opt/keycloak/bin/kc.sh start-dev --import-realm --hostname=https://kc.test --https-port=443 \
       --https-certificate-file=/opt/keycloak/data/kc.crt --https-certificate-key-file=/opt/keycloak/data/kc.key' >/dev/null

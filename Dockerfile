@@ -46,7 +46,7 @@ COPY --from=build /out/ /
 COPY --from=licenses /src/THIRD_PARTY_LICENSES.md /
 
 # ---- CA server without web UI -----------------------------------------------
-FROM alpine:3.22 AS node
+FROM alpine:3.25 AS node
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="ca-node" \
       org.opencontainers.image.description="CA server controlled by CA Manager" \
@@ -70,7 +70,7 @@ ENTRYPOINT ["ca-node"]
 CMD ["serve"]
 
 # ---- CA Manager (default target) --------------------------------------------
-FROM alpine:3.22 AS manager
+FROM alpine:3.25 AS manager
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="ca-manager" \
       org.opencontainers.image.description="Run your own certificate authorities (X.509, ACME, SSH) with a web UI" \
