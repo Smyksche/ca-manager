@@ -42,9 +42,6 @@ jobs:
       - name: Formatting
         run: cargo fmt --all --check
 
-      - name: Third-party licenses are up to date
-        run: python3 scripts/third-party-licenses.py --check
-
       - name: Clippy
         run: |
           start=$(date +%s)

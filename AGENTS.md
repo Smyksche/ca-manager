@@ -201,7 +201,8 @@ End-to-end tests (Playwright):
   `docker compose -f e2e/idp/docker-compose.yml up -d --wait` (Keycloak, OpenLDAP).
 - With `CA_MANAGER_TEST_LDAP=ldap://localhost:18389`, `cargo test` also checks StartTLS and the group search against OpenLDAP.
 
-Dependencies changed? Run `python3 scripts/third-party-licenses.py`; CI checks that `THIRD_PARTY_LICENSES.md` is up to date.
+**Third-party licenses:** the Docker build generates `THIRD_PARTY_LICENSES.md` for the images and the release; it is not in the repository. A package
+with a license that is not in `ALLOWED` (`scripts/third-party-licenses.py`) fails the build: check the license before adding it.
 
 **CI** (`.github/workflows/ci.yml`): one job with fmt, clippy, tests, release build, real clients and E2E against the binaries, a second one with
 Docker images and E2E in containers. Documentation-only changes do not trigger it.

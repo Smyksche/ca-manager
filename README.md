@@ -70,6 +70,7 @@ Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## License
 
-[Apache License 2.0](LICENSE). The licenses of included software are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+[Apache License 2.0](LICENSE). The licenses of included software are listed in `THIRD_PARTY_LICENSES.md`, which is part of
+every release archive and in the images under `/usr/share/licenses/ca-manager`.
 
 CA Manager works with the step CLI but is an independent project, not affiliated with or endorsed by Smallstep Labs, Inc.

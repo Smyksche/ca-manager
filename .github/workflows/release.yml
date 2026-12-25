@@ -56,7 +56,7 @@ jobs:
           tags: ca-node:release
           build-args: VERSION=${{ github.ref_name }}
 
-      - name: Extract binaries
+      - name: Extract binaries and licenses
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -120,7 +120,7 @@ jobs:
           for p in ca-manager ca-node; do
             name="$p-$VERSION-linux-amd64"
             mkdir "$name"
-            cp "out/$p" README.md LICENSE NOTICE THIRD_PARTY_LICENSES.md "$name/"
+            cp "out/$p" out/THIRD_PARTY_LICENSES.md README.md LICENSE NOTICE "$name/"
             tar -czf "dist/$name.tar.gz" "$name"
             (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
           done

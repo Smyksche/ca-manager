@@ -2,9 +2,10 @@
 """Writes THIRD_PARTY_LICENSES.md: the license texts of everything that ends up
 in the binaries (Rust crates, the npm packages of the web UI and musl).
 
-Usage: python3 scripts/third-party-licenses.py [--check]
-Needs cargo and an installed web/node_modules (npm ci). With --check, only
-verifies that the file is up to date.
+Usage: python3 scripts/third-party-licenses.py
+Needs cargo and an installed web/node_modules (npm ci). The Docker build runs it
+for the images and the release. It fails if a package has a license that is not
+in ALLOWED.
 """
 
 import json
@@ -37,6 +38,10 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""])
+# Every license that may appear in a package. Check a new one before adding it.
+ALLOWED = {
+    "Apache-2.0", "BSD-3-Clause", "BSL-1.0", "CC0-1.0", "ISC", "MIT", "MIT-0", "OFL-1.1", "Unicode-3.0", "Unlicense", "Zlib",
+}
 NAMES = re.compile(r"^(licen[cs]e|copying|notice|copyright|unlicense)", re.I)
 
 
@@ -74,8 +79,15 @@ def npm():
             yield path.split("node_modules/")[-1], p["version"], p["license"], texts(web / path)
 
 
+def unknown(license):
+    return set(re.findall(r"[^\s()/]+", license or "none")) - {"AND", "OR"} - ALLOWED
+
+
 def main():
     items = sorted([MUSL, *crates(), *npm()])
+    bad = [f"{name} {version}: {license}" for name, version, license, _ in items if unknown(license)]
+    if bad:
+        sys.exit("Licenses that are not in ALLOWED:\n" + "\n".join(bad))
     lines = [
         "# Third-party licenses", "",
         "CA Manager itself is licensed under the [Apache License 2.0](LICENSE). Its binaries and images contain the",
@@ -95,10 +107,6 @@ def main():
         fence = "`" * max(3, *(len(m) + 1 for m in re.findall("`+", text)), 3)
         lines += ["", "## " + ", ".join(dict.fromkeys(users)), "", fence + "text", text, fence]
     new = "\n".join(lines) + "\n"
-    if "--check" in sys.argv[1:]:
-        if not OUT.exists() or OUT.read_text("utf-8") != new:
-            sys.exit(f"{OUT.name} is out of date; run scripts/third-party-licenses.py")
-        return
     OUT.write_text(new, "utf-8", newline="\n")
     print(f"{len(items)} packages, {len(by_text)} license texts, without license file: {missing or 'none'}")
 

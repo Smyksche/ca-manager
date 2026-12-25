@@ -2,6 +2,7 @@
 /bin/
 /dist/
 /web/dist/
+/THIRD_PARTY_LICENSES.md
 *.exe
 
 # Dependencies

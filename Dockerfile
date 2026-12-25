@@ -2,7 +2,7 @@
 # Two images from one build. From the project directory:
 #   docker build --target manager -t ca-manager:dev .
 #   docker build --target node    -t ca-node:dev .
-# Only the binaries (statically linked, linux/amd64) into ./dist:
+# Only the binaries (statically linked, linux/amd64) and their licenses into ./dist:
 #   docker build --target dist --output dist .
 
 # ---- Web UI -----------------------------------------------------------------
@@ -26,9 +26,23 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     CA_MANAGER_VERSION="${VERSION}" cargo build --release --locked -p ca-manager -p ca-node \
  && install -D -t /out target/release/ca-manager target/release/ca-node
 
-# ---- Binaries only (for the release) ----------------------------------------
+# ---- Licenses of the included software --------------------------------------
+# Separate from the build, so that a change here does not rebuild the binaries.
+FROM rust:1.100.1-alpine AS licenses
+RUN apk add --no-cache python3
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ crates/
+COPY web/package-lock.json web/
+COPY --from=web /src/web/node_modules/ web/node_modules/
+COPY scripts/third-party-licenses.py scripts/
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    python3 scripts/third-party-licenses.py
+
+# ---- Binaries and licenses only (for the release) ---------------------------
 FROM scratch AS dist
 COPY --from=build /out/ /
+COPY --from=licenses /src/THIRD_PARTY_LICENSES.md /
 
 # ---- CA server without web UI -----------------------------------------------
 FROM alpine:3.22 AS node
@@ -42,7 +56,8 @@ RUN apk add --no-cache ca-certificates-bundle tzdata \
  && adduser -D -u 1000 canode \
  && mkdir -p /data && chown canode:canode /data
 COPY --from=build /out/ca-node /usr/local/bin/
-COPY LICENSE NOTICE THIRD_PARTY_LICENSES.md /usr/share/licenses/ca-manager/
+COPY LICENSE NOTICE /usr/share/licenses/ca-manager/
+COPY --from=licenses /src/THIRD_PARTY_LICENSES.md /usr/share/licenses/ca-manager/
 USER canode
 ENV CA_NODE_ADDR=":9443" \
     CA_NODE_DATA_DIR="/data"
@@ -65,7 +80,8 @@ RUN apk add --no-cache ca-certificates-bundle tzdata \
  && adduser -D -u 1000 camanager \
  && mkdir -p /data && chown camanager:camanager /data
 COPY --from=build /out/ca-manager /usr/local/bin/
-COPY LICENSE NOTICE THIRD_PARTY_LICENSES.md /usr/share/licenses/ca-manager/
+COPY LICENSE NOTICE /usr/share/licenses/ca-manager/
+COPY --from=licenses /src/THIRD_PARTY_LICENSES.md /usr/share/licenses/ca-manager/
 USER camanager
 ENV CA_MANAGER_ADDR=":8080" \
     CA_MANAGER_DATA_DIR="/data"
