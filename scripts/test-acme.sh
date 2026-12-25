@@ -10,10 +10,10 @@ manager=$(realpath "${1:?path to ca-manager is missing}")
 . "$(dirname "$(realpath "$0")")/test-lib.sh"
 
 step=$(fetch_step)
-lego=$(fetch lego 5.10.3 7cc659e72831edb002a772269b8c23eddb258f620ab2b3406bda52ea3223aa24 \
-  https://github.com/go-acme/lego/releases/download/v5.10.3/lego_v5.10.3_linux_amd64.tar.gz lego)
-caddy=$(fetch caddy 2.11.9 5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb \
-  https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz caddy)
+lego=$(fetch lego go-acme/lego v5.10.3 7cc659e72831edb002a772269b8c23eddb258f620ab2b3406bda52ea3223aa24 \
+  lego_v%_linux_amd64.tar.gz lego)
+caddy=$(fetch caddy caddyserver/caddy v2.11.9 5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb \
+  caddy_%_linux_amd64.tar.gz caddy)
 
 if [ -z "${ACME_NETNS:-}" ]; then
   if unshare -rnm ip link set lo up 2>/dev/null; then

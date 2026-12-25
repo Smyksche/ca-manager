@@ -1,21 +1,22 @@
 # Shared parts of the tests with real clients; sourced by test-*.sh.
 
-# Downloads a program in a pinned version, verifies its checksum and prints the path.
-fetch() { # name version SHA-256 URL [tar options]
-  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/ca-manager/$1-$2
+# Downloads a program from a GitHub release in a pinned version, verifies its checksum and prints the path.
+# Renovate updates version and checksum (renovate.json), so keep both on the line of the call.
+fetch() { # name repository version SHA-256 file (% = version without "v") [tar options]
+  set -e # not inherited by $(…); without it, a wrong checksum would be ignored
+  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/ca-manager/$1-$3
   if [ ! -x "$dir/$1" ]; then
     mkdir -p "$dir"
-    curl -fsSL -o "$dir/archive.tar.gz" "$4"
-    echo "$3  $dir/archive.tar.gz" | sha256sum -c - >/dev/null
-    tar -xzf "$dir/archive.tar.gz" -C "$dir" "${@:5}"
+    curl -fsSL -o "$dir/archive.tar.gz" "https://github.com/$2/releases/download/$3/${5//%/${3#v}}"
+    echo "$4  $dir/archive.tar.gz" | sha256sum -c - >/dev/null
+    tar -xzf "$dir/archive.tar.gz" -C "$dir" "${@:6}"
     rm "$dir/archive.tar.gz"
   fi
   echo "$dir/$1"
 }
 fetch_step() {
-  fetch step 0.31.1 fe911028db61243b170c3cedc0f60c1a3542437b78b3ba37372a176080e7aaa9 \
-    https://github.com/smallstep/cli/releases/download/v0.31.1/step_linux_amd64.tar.gz \
-    --strip-components=2 --wildcards '*/bin/step'
+  fetch step smallstep/cli v0.31.1 fe911028db61243b170c3cedc0f60c1a3542437b78b3ba37372a176080e7aaa9 \
+    step_linux_amd64.tar.gz --strip-components=2 --wildcards '*/bin/step'
 }
 
 work=$(mktemp -d)
