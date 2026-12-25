@@ -14,7 +14,7 @@ use zip::write::SimpleFileOptions;
 use crate::ca::Ca;
 use crate::db;
 use crate::export::key_pems;
-use crate::{Inner, R, internal, invalid, now};
+use crate::{Inner, R, internal, invalid};
 
 const MIN_PASSWORD: usize = 12;
 
@@ -50,8 +50,8 @@ impl Inner {
         let keys = ca.with_db(|c| key_pems(c, &self.sbox, &ca.id, Some(&req.password)))?;
 
         // Consistent copy of the database without keys.
-        let tmp = std::env::temp_dir().join(format!("ca-backup-{}-{}.db", ca.id, now()));
-        let _ = std::fs::remove_file(&tmp);
+        let unique = ca_pki::hex(&ca_pki::random_bytes::<16>().map_err(|e| internal(e.0))?);
+        let tmp = std::env::temp_dir().join(format!("ca-backup-{}-{unique}.db", ca.id));
         let db_bytes = (|| -> R<Vec<u8>> {
             copy_without_secrets(&ca, &tmp)?;
             std::fs::read(&tmp).map_err(|e| internal(e.to_string()))

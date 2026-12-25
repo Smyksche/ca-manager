@@ -7,6 +7,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 - **Keycloak 26.8.2 and later:** the client for the servers (`sssd`) needs the client scope `kc-admin-api` as a default scope. Without it, servers no
   longer notice disabled users and changed groups. The setup script and the sync now name the missing scope; run the setup again to update the sync.
 - Fixed: the web UI could briefly show a completed move of a CA as interrupted
+- Fixed: backups of a CA created in the same second could interfere with each other and fail
 
 ## [1.0.0]
 

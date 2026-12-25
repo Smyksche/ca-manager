@@ -565,3 +565,32 @@ async fn exports_keys_from_data_dir() {
         assert!(crate::export_keys(&t.dir, bad, None).is_err());
     }
 }
+
+/// Backups at the same time must not use the same temporary file, even if the
+/// CA has the same ID (here on several nodes, which do not wait for each other).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn simultaneous_backups() {
+    let backup = async |name: &str, start: &tokio::sync::Barrier| {
+        let t = open(name);
+        let id = "ca-aaaaaaaa".to_string();
+        let msg = CreateCa {
+            id: id.clone(),
+            created_by: "admin".into(),
+            input: create_input("Backups", os_port()),
+        };
+        c(&t.node, msg).await.expect("create");
+        start.wait().await;
+        let password = "a long password".into();
+        c(&t.node, Backup { id, password }).await.map(|_| ())
+    };
+    let start = tokio::sync::Barrier::new(4);
+    let (a, b, c, d) = tokio::join!(
+        backup("backup1", &start),
+        backup("backup2", &start),
+        backup("backup3", &start),
+        backup("backup4", &start),
+    );
+    for r in [a, b, c, d] {
+        r.expect("backup");
+    }
+}
