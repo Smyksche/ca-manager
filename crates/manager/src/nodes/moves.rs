@@ -13,6 +13,13 @@ use crate::store::{CaMove, MovePhase};
 #[derive(Debug, Default)]
 pub(super) struct Running(Mutex<HashMap<String, u8>>);
 
+/// A recorded move and its progress, `None` if it is interrupted.
+#[derive(Debug)]
+pub(super) struct Recorded {
+    pub record: CaMove,
+    progress: Option<u8>,
+}
+
 /// Registers a move and unregisters it on drop.
 #[derive(Debug)]
 struct Guard(Arc<Running>, String);
@@ -69,8 +76,20 @@ fn too_old(server: &str) -> impl Fn(NodeError) -> NodeError + '_ {
 }
 
 impl Nodes {
-    pub(super) async fn moves(&self) -> R<Vec<CaMove>> {
-        self.store.call(|db| db.ca_moves()).await.map_err(store_err)
+    /// The progress is read together with the records: a move unregisters only after
+    /// its record is deleted. Read later, a move that just ended would look interrupted.
+    pub(super) async fn moves(&self) -> R<Vec<Recorded>> {
+        let running = self.moving.clone();
+        self.store
+            .call(move |db| {
+                let recorded = |record: CaMove| Recorded {
+                    progress: running.progress(&record.ca_id),
+                    record,
+                };
+                Ok(db.ca_moves()?.into_iter().map(recorded).collect())
+            })
+            .await
+            .map_err(store_err)
     }
 
     pub async fn ca_move(&self, id: &str) -> R<Option<CaMove>> {
@@ -83,7 +102,7 @@ impl Nodes {
 
     /// CAs the local node is responsible for: without new copies that are not
     /// in operation yet, and without originals that have already moved.
-    pub(super) async fn local_cas(&self, archived: bool, moves: &[CaMove]) -> R<Vec<CaView>> {
+    pub(super) async fn local_cas(&self, archived: bool, moves: &[Recorded]) -> R<Vec<CaView>> {
         let mut list = call(&*self.local, ListCas { archived }).await?;
         list.retain(|v| responsible(LOCAL, v, moves));
         Ok(list)
@@ -100,14 +119,17 @@ impl Nodes {
     }
 
     /// Replaces the node's lock with details about the move.
-    pub(super) fn with_move(&self, mut v: Value, moves: &[CaMove]) -> Value {
+    pub(super) fn with_move(&self, mut v: Value, moves: &[Recorded]) -> Value {
         let locked = v
             .as_object_mut()
             .and_then(|o| o.remove("moving"))
             .is_some_and(|r| r == json!(MoveRole::Out));
         let node = |id: &str| json!({ "id": id, "name": self.node_name(id) });
-        if let Some(m) = moves.iter().find(|m| v["id"] == m.ca_id) {
-            let progress = self.moving.progress(&m.ca_id);
+        if let Some(Recorded {
+            record: m,
+            progress,
+        }) = moves.iter().find(|m| v["id"] == m.record.ca_id)
+        {
             v["move"] = json!({
                 "phase": m.phase.as_str(),
                 "source": node(&m.source),
@@ -420,10 +442,13 @@ impl Nodes {
 
     /// A CA server with an unfinished move may only be removed if it is down.
     pub(super) async fn check_no_moves(&self, r: &Remote) -> R<()> {
-        for m in self.moves().await? {
+        for Recorded {
+            record: m,
+            progress,
+        } in self.moves().await?
+        {
             if (m.source == r.id || m.target == r.id)
-                && (self.moving.progress(&m.ca_id).is_some()
-                    || r.probe(NodeInfoReq {}).await.is_ok())
+                && (progress.is_some() || r.probe(NodeInfoReq {}).await.is_ok())
             {
                 return Err(NodeError::invalid(
                     "There is still an unfinished move on this CA server. Please continue or cancel it at the CA first.",
@@ -435,10 +460,11 @@ impl Nodes {
 }
 
 /// Is the server `node` responsible for this copy of a CA?
-pub(super) fn responsible(node: &str, v: &CaView, moves: &[CaMove]) -> bool {
+pub(super) fn responsible(node: &str, v: &CaView, moves: &[Recorded]) -> bool {
     v.moving != Some(MoveRole::In)
         && !moves
             .iter()
+            .map(|m| &m.record)
             .any(|m| m.ca_id == v.id && m.source == node && m.phase == MovePhase::Cleanup)
 }
 

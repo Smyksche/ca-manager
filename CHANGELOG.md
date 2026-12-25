@@ -4,6 +4,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+- Fixed: the web UI could briefly show a completed move of a CA as interrupted
+
 ## [1.0.0]
 
 First public version.

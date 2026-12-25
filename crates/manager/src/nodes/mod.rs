@@ -424,7 +424,7 @@ impl Nodes {
         match call(&*r, msg).await {
             Ok(v) => Ok(self.present(v).await),
             Err(e) if e.code == ErrorCode::Unavailable => {
-                let moves: Vec<_> = self.ca_move(id).await?.into_iter().collect();
+                let moves = self.moves().await?;
                 Ok(self.with_move(remote_view(&r, &last), &moves))
             }
             Err(e) => Err(e),
@@ -434,12 +434,7 @@ impl Nodes {
     /// Prepares the response of a CA server for the web UI and, for remote
     /// servers, remembers the new state.
     pub async fn present(&self, view: CaView) -> Value {
-        let moves: Vec<_> = self
-            .ca_move(&view.id)
-            .await
-            .unwrap_or_default()
-            .into_iter()
-            .collect();
+        let moves = self.moves().await.unwrap_or_default();
         let Ok(Some((r, _))) = self.snapshot(&view.id).await else {
             return self.with_move(json!(view), &moves);
         };
