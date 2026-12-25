@@ -45,10 +45,13 @@
       "datasourceTemplate": "github-release-attachments"
     },
     {
-      "description": "Images in Dockerfiles inside the test scripts",
+      "description": "Images in the test scripts: in embedded Dockerfiles and from Quay in docker run",
       "customType": "regex",
       "managerFilePatterns": ["/^scripts/test-.+\\.sh$/"],
-      "matchStrings": ["\\nFROM (?<depName>[a-z][^\\s:]*):(?<currentValue>\\S+)\\n"],
+      "matchStrings": [
+        "\\nFROM (?<depName>[a-z][^\\s:]*):(?<currentValue>\\S+)\\n",
+        "\\s(?<depName>quay\\.io/[^\\s:]+):(?<currentValue>\\S+)"
+      ],
       "datasourceTemplate": "docker"
     }
   ]
