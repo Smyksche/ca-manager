@@ -5,7 +5,7 @@
 # For tests only – all passwords are public.
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4
+    image: quay.io/keycloak/keycloak:26.8
     command: ["start-dev", "--import-realm", "--http-port=18081"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
