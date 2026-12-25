@@ -201,6 +201,10 @@ End-to-end tests (Playwright):
   `docker compose -f e2e/idp/docker-compose.yml up -d --wait` (Keycloak, OpenLDAP).
 - With `CA_MANAGER_TEST_LDAP=ldap://localhost:18389`, `cargo test` also checks StartTLS and the group search against OpenLDAP.
 
+**Dependencies:** Renovate (`renovate.json`) opens one pull request a month for minor updates and one right away for security fixes. Major versions
+and minor versions of crates before 1.0 wait for approval in the dependency dashboard (an issue). Nothing is merged automatically. It also updates
+the tools in `scripts/test-*.sh`, as long as version and checksum stay on the line of the `fetch` call.
+
 **Third-party licenses:** the Docker build generates `THIRD_PARTY_LICENSES.md` for the images and the release; it is not in the repository. A package
 with a license that is not in `ALLOWED` (`scripts/third-party-licenses.py`) fails the build: check the license before adding it.
 

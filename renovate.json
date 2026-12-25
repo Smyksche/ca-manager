@@ -1,0 +1,55 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":approveMajorUpdates",
+    ":semanticCommitsDisabled"
+  ],
+  "timezone": "Europe/Berlin",
+  "schedule": ["* * 1-3 * *"],
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "One pull request a month for everything that should not break",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "monthly updates"
+    },
+    {
+      "description": "Crates before 1.0 may break in minor versions: treat these like major updates",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^0\\./",
+      "groupName": null,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Quay does not tell when an image was published, so updates would be held back forever",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["quay.io/**"],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Our own images, built locally",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ca-manager", "ca-node"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Programs for the tests with real clients: version and SHA-256",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/test-.+\\.sh$/"],
+      "matchStrings": ["fetch \\S+ (?<depName>[^\\s/]+/[^\\s/]+) (?<currentValue>v\\S+) (?<currentDigest>[a-f0-9]{64})"],
+      "datasourceTemplate": "github-release-attachments"
+    },
+    {
+      "description": "Images in Dockerfiles inside the test scripts",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/test-.+\\.sh$/"],
+      "matchStrings": ["\\nFROM (?<depName>[a-z][^\\s:]*):(?<currentValue>\\S+)\\n"],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}
