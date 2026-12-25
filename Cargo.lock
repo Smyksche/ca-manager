@@ -214,7 +214,7 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "ca-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "rpassword",
  "tokio",
@@ -224,7 +224,7 @@ dependencies = [
 
 [[package]]
 name = "ca-manager"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "argon2",
  "axum",
@@ -248,7 +248,7 @@ dependencies = [
 
 [[package]]
 name = "ca-node"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "axum",
  "base64",
@@ -271,7 +271,7 @@ dependencies = [
 
 [[package]]
 name = "ca-pki"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "aws-lc-rs",
  "base64",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "ca-protocol"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",

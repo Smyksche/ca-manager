@@ -11,10 +11,10 @@ publish.workspace = true
 argon2 = { version = "0.6.0", default-features = false, features = ["alloc"] }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 base64 = "0.23.1"
-ca-cli = { version = "1.0.0", path = "../cli" }
-ca-node = { version = "1.0.0", path = "../node" }
-ca-pki = { version = "1.0.0", path = "../pki" }
-ca-protocol = { version = "1.0.0", path = "../protocol" }
+ca-cli = { version = "1.0.1", path = "../cli" }
+ca-node = { version = "1.0.1", path = "../node" }
+ca-pki = { version = "1.0.1", path = "../pki" }
+ca-protocol = { version = "1.0.1", path = "../protocol" }
 hyper = { version = "1.13.1", features = ["client", "http1"] }
 hyper-util = { version = "0.1.22", features = ["tokio"] }
 futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
