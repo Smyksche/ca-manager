@@ -137,6 +137,8 @@ web/             web UI (React, Vite, Tailwind); web/dist is embedded by build.r
   disabled users and protects local accounts).
 - **Limits of SSSD 2.12** (provider `idp`) that `sync` compensates for: removed groups stay in its cache, even after `sss_cache -E`; only deleting
   it and restarting helps. It does not notice disabled Keycloak users. Keycloak has to use `https`.
+- **Keycloak 26.8.2 and later** only answers the client of the servers if it has the client scope `kc-admin-api`. Setup and `sync` name it when it is
+  missing (401); `scripts/test-ssh-keycloak.sh` works with older and newer versions.
 - **UI:** the SSH rules in the "Policy" tab only appear when SSH is enabled.
 - **My SSH access** (`ssh/own.rs`, manager: `api/own_ssh.rs`, `/api/me/ssh`): the manager keeps the verified claims of the ID token in
   `sessions.claims` and sends them along; the node checks them like a token with `tokens::oidc_identity` and issues through `sign_ssh_token`. The

@@ -170,6 +170,13 @@ login() {
   (umask 077; jq -er '"Authorization: Bearer " + .access_token' "$tmp/token" >"$tmp/auth")
 }
 
+# Since 26.8.2, Keycloak answers 401 if the client does not have this scope.
+scope_hint() {
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H "@$tmp/auth" "$KEYCLOAK/admin/realms/$REALM/groups?max=1")
+  [ "$code" != 401 ] || echo " Keycloak 26.8.2 and later require the client scope “kc-admin-api”: add it to the client “$CLIENT” as a default scope."
+}
+
 # Members of a group as JSON: name and whether the account is enabled.
 members() { # group
   local id
@@ -203,7 +210,7 @@ rebuild() {
 if [ "${1:-}" = check ]; then
   login || { echo "Signing in with the client “$CLIENT” failed. Are address, realm and secret correct, and does the server trust Keycloak's certificate?" >&2; exit 1; }
   for g in "$GROUP" ${SUDO_GROUP:+"$SUDO_GROUP"}; do
-    members "$g" strict >/dev/null || { echo "The group “$g” is not readable. Does the client's service account have the roles view-users, query-users and query-groups?" >&2; exit 1; }
+    members "$g" strict >/dev/null || { echo "The group “$g” is not readable. Does the client's service account have the roles view-users, query-users and query-groups?$(scope_hint)" >&2; exit 1; }
   done
   exit 0
 fi
@@ -222,7 +229,7 @@ if login && members "$GROUP" >"$tmp/state" && { [ -z "$SUDO_GROUP" ] || members 
     fi
   fi
 else
-  fail "Could not query Keycloak."
+  fail "Could not query Keycloak. Disabled users and changed groups are not applied.$(scope_hint)"
 fi
 exit $failed
 SYNC

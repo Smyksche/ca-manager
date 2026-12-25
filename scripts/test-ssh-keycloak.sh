@@ -164,6 +164,17 @@ if out=$(setup wrong); then echo "ERROR: wrong secret accepted"; exit 1; fi
 grep -q "Keycloak is not usable" <<<"$out" || { echo "$out"; exit 1; }
 login oldaccount localkey true
 ok "A wrong client secret does not change sign-in"
+
+# Since 26.8.2, Keycloak only answers clients with the scope kc-admin-api, which older versions do not have.
+scope=$(kc GET client-scopes | j 'next((s["id"] for s in d if s["name"] == "kc-admin-api"), "")')
+if [ -n "$scope" ]; then
+  scope=clients/$(kc GET "clients?clientId=sssd" | j 'd[0]["id"]')/default-client-scopes/$scope
+  if out=$(setup sssd-secret); then echo "ERROR: missing client scope not noticed"; exit 1; fi
+  grep -q kc-admin-api <<<"$out" || { echo "$out"; exit 1; }
+  login oldaccount localkey true
+  kc PUT "$scope"
+  ok "A missing client scope is named and does not change sign-in"
+fi
 out=$(setup sssd-secret) || { echo "$out"; exit 1; }
 grep -q "No longer reachable via SSH: .*oldaccount" <<<"$out" || { echo "$out"; exit 1; }
 
@@ -219,6 +230,16 @@ ok "My SSH access: certificate from the browser, same rules as with the step CLI
 
 sync() { srv 'systemctl reset-failed ca-ssh-sync 2>/dev/null; systemctl start ca-ssh-sync'; }
 srv 'systemctl is-active -q ca-ssh-sync.timer'
+if [ -n "$scope" ]; then
+  # What happens on servers that were set up before Keycloak was updated.
+  kc DELETE "$scope"
+  if sync; then echo "ERROR: missing client scope not reported"; exit 1; fi
+  srv 'journalctl --no-pager -u ca-ssh-sync | grep -q kc-admin-api'
+  login alice alice true
+  kc PUT "$scope"
+  sync
+  ok "Client scope missing after an update of Keycloak: reported, known users still get in"
+fi
 alice=$(kc_user alice)
 kc DELETE "users/$alice/groups/$(kc_group server-admins)"
 sync
